@@ -298,6 +298,113 @@ from sympy import python
 
 
 
+# introduction to image processing using python programming language
+# use of the skimage library for image processing tasks
+
+img = io.imread('/Volumes/Personal/IITG/VS CODE/test/Data Set/images/cameraman.bmp')
+from skimage.transform import resize, rescale, downscale_local_mean
+# rescaled_image = rescale(img, 1/4, anti_aliasing=True)  # Rescale the image to half its size
+# plt.imshow(rescaled_image, cmap='gray')
+# plt.title('Rescaled Image (50%)')
+# plt.axis('off')
+# plt.show()
+
+# resized_image = resize(img, (500, 500), anti_aliasing=True)  # Resize the image to 100x100 pixels
+# plt.imshow(resized_image, cmap='gray')
+# plt.title('Resized Image (500 × 500)')
+# plt.axis('off')
+# plt.show()
+
+# downscaled_image = downscale_local_mean(img, (4, 4))  # Downscale the image by a factor of 4
+# plt.imshow(downscaled_image, cmap='gray')
+# plt.title('Downscaled Image (4x4)')
+# plt.axis('off')
+# plt.show()
+
+# edge detection using skimage library
+from skimage.filters import roberts, sobel, scharr, prewitt
+edge_roberts = roberts(img)
+edge_sobel = sobel(img)
+edge_scharr = scharr(img)
+edge_prewitt = prewitt(img)
+
+# # plt.imshow(edge_roberts, cmap='gray')
+# # plt.title('Roberts Edge Detection')
+# # plt.axis('off')
+# # plt.show()  
+
+# # plt.imshow(edge_sobel, cmap='gray')
+# # plt.title('Sobel Edge Detection')
+# # plt.axis('off')
+# # plt.show()  
+
+# plot all types of edge detection results in subplots
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+edge_results = (
+    (edge_roberts, 'Roberts Edge Detection'),
+    (edge_sobel, 'Sobel Edge Detection'),
+    (edge_scharr, 'Scharr Edge Detection'),
+    (edge_prewitt, 'Prewitt Edge Detection'),
+)
+
+for ax, (edge_image, title) in zip(axes.flat, edge_results):
+    ax.imshow(edge_image, cmap='gray')
+    ax.set_title(title)
+    ax.axis('off')
+
+fig.tight_layout()
+plt.show()
+
+
+# Compare edge detection results using mean squared error (MSE).
+from skimage.metrics import mean_squared_error
+
+edge_names = [title.replace(' Edge Detection', '') for _, title in edge_results]
+edge_images = [edge_image for edge_image, _ in edge_results]
+original_image = img_as_float(img)
+mse_matrix = np.zeros((len(edge_images), len(edge_images)), dtype=float)
+
+for i in range(len(edge_images)):
+    for j in range(i + 1, len(edge_images)):
+        mse = mean_squared_error(edge_images[i], edge_images[j])
+        mse_matrix[i, j] = mse
+        mse_matrix[j, i] = mse
+
+print('Pairwise MSE between edge detection results:')
+print(f"{'':>10}" + ''.join(f'{name:>12}' for name in edge_names))
+for name, row in zip(edge_names, mse_matrix):
+    print(f'{name:>10}' + ''.join(f'{mse:12.6f}' for mse in row))
+
+print('\nMSE of each edge map against the original image:')
+for name, edge_image in zip(edge_names, edge_images):
+    mse = mean_squared_error(original_image, edge_image)
+    print(f'{name:>10}: {mse:.6f}')
+
+
+# # the Canny edge detection algorithm is a multi-stage process that detects a wide range of edges in images.
+# #  It involves several steps, including noise reduction, gradient calculation, non-maximum suppression, and edge tracking by hysteresis. 
+# # The result is a binary image where edges are highlighted.
+# from skimage.feature import canny
+# # Apply Canny edge detection to the image.
+# edges_canny = canny(img, sigma=5)  # Adjust sigma for different levels of smoothing
+# plt.imshow(edges_canny, cmap='gray')
+# plt.title('Canny Edge Detection')
+# plt.axis('off')
+# plt.show()
+
+
+
+# from skimage import restoration
+# psf = np.ones((3,3)) / 9  # Point Spread Function (PSF) for deconvolution
+# # Apply denoising to the image using Non-Local Means Denoising.
+# deconvolution = restoration.unsupervised_wiener(img, psf=psf)[0]  # Using the defined PSF
+# plt.imshow(deconvolution, cmap='gray')
+# plt.title('Deconvolution using Unsupervised Wiener Filter')
+# plt.axis('off')
+# plt.show()
+# print("Deconvolution completed using Unsupervised Wiener Filter.")
+# print(psf)
 
 
 
